@@ -1,29 +1,95 @@
 <!doctype html>
-<html><head><meta charset="utf-8"><title>Pixel cat</title>
+<html lang="en"><head><meta charset="utf-8"><title>Pixel cat</title>
 <style>
-:root{--bg:#f4f2fb;--ink:#1c1a2e;--card:#fff;--acc:#ffcf4a}
-@media (prefers-color-scheme:dark){:root{--bg:#171530;--ink:#efecff;--card:#222043}}
-body{margin:0;width:330px;padding:12px;background:var(--bg);color:var(--ink);font:13px/1.5 system-ui,sans-serif}
-fieldset{border:2px solid var(--ink);background:var(--card);margin:0 0 10px;padding:4px 10px 10px}
-legend{font-weight:700;padding:0 6px}
-label{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}
-input[type=text],input[type=number],select{font:inherit;color:var(--ink);background:var(--bg);border:2px solid var(--ink);padding:2px 6px}
-input[type=text]{flex:1;min-width:0} input[type=number]{width:62px}
-button{font:inherit;color:#1c1a2e;background:var(--acc);border:2px solid var(--ink);padding:3px 9px;cursor:pointer;margin:6px 6px 0 0}
-.sw{display:flex;gap:6px;margin-top:6px} .sw button{width:24px;height:24px;padding:0;margin:0}
+/* --fur follows the chosen fur color (set in popup.js), so the whole popup is tinted by the cat. */
+:root{color-scheme:light dark;--fur:#e8943b;--ink:#1c1a2e;--acc:#ffcf4a;
+ --bg:color-mix(in srgb,var(--fur) 34%,#fdf6ff);--shape:color-mix(in srgb,var(--fur) 78%,#fff);--shape2:#8fc7e8;
+ --glass:rgba(255,255,255,.56);--field:rgba(255,255,255,.6);--edge:rgba(255,255,255,.85);--line:rgba(28,26,46,.5);--shine:rgba(255,255,255,.55);--drop:rgba(28,26,46,.16)}
+@media (prefers-color-scheme:dark){:root{--ink:#f5f2ff;
+ --bg:color-mix(in srgb,var(--fur) 20%,#12101f);--shape:color-mix(in srgb,var(--fur) 62%,#29244a);--shape2:#2c6a8c;
+ --glass:rgba(24,21,42,.58);--field:rgba(255,255,255,.09);--edge:rgba(255,255,255,.24);--line:rgba(255,255,255,.42);--shine:rgba(255,255,255,.12);--drop:rgba(0,0,0,.35)}}
+*{box-sizing:border-box}
+body{margin:0;width:360px;padding:10px 12px;position:relative;overflow-x:hidden;background:var(--bg);color:var(--ink);font:13px/1.4 system-ui,sans-serif;transition:background-color .35s}
+
+/* what the glass blurs: two drifting discs and a field of pixel paw prints */
+.back{position:absolute;inset:0;overflow:hidden;z-index:-1}
+.back i{position:absolute;border-radius:50%;transition:background-color .35s}
+.back i:nth-child(1){width:230px;height:230px;right:-60px;top:-50px;background:var(--shape);animation:drift 11s ease-in-out infinite alternate}
+.back i:nth-child(2){width:210px;height:210px;left:-80px;top:290px;background:var(--shape2);animation:drift 14s ease-in-out infinite alternate-reverse}
+.back b{position:absolute;inset:-96px 0 0;background:var(--ink);opacity:.2;animation:walk 9s linear infinite;
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96' shape-rendering='crispEdges'%3E%3Cpath d='M14 18h6v8h-6zM23 12h6v8h-6zM32 18h6v8h-6zM20 26h12v4H20zM17 30h18v8H17zM62 66h6v8h-6zM71 60h6v8h-6zM80 66h6v8h-6zM68 74h12v4H68zM65 78h18v8H65z'/%3E%3C/svg%3E")}
+@keyframes drift{to{transform:translate(-46px,54px)}}
+@keyframes walk{to{transform:translateY(96px)}}
+
+header{display:flex;align-items:center;justify-content:space-between;margin:0 4px 8px}
+h1{font:700 17px/1.3 ui-monospace,Menlo,Consolas,monospace;margin:0}
+h2{font-size:13px;line-height:1.3;margin:0}
+.glass{background:linear-gradient(135deg,var(--shine),transparent 42%),var(--glass);border:1px solid var(--edge);border-radius:16px;
+ -webkit-backdrop-filter:blur(9px) saturate(1.5);backdrop-filter:blur(9px) saturate(1.5);box-shadow:0 6px 18px var(--drop);padding:9px 12px;margin-bottom:8px}
+.glass:last-of-type{margin-bottom:0}
+.row{display:flex;align-items:center;gap:8px}
+.row+.row{margin-top:7px}
+.row>.row,header .row+.row{margin-top:0}
+.grow{flex:1;min-width:0}
+
+/* fur color, with the live cat right beside it */
+.hero{display:grid;grid-template-columns:136px 1fr;gap:10px}
+.hero .glass{margin:0}
+.well{display:block;margin:8px 0 10px}
+input[type=color]{display:block;width:100%;height:34px;padding:0;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0} input[type=color]::-webkit-color-swatch{border:0}
+.sw{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.sw button{height:32px;padding:0;border:1px solid var(--line);border-radius:10px}
+.sw button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+.stage{position:relative;height:166px;padding:0;overflow:hidden;cursor:pointer;width:100%;color:inherit;font:inherit}
+.stage:active{transform:none}
+.stage::after{content:"";position:absolute;left:0;right:0;bottom:0;height:26px;background:var(--shine);border-top:1px solid var(--edge)}
+#c{position:absolute;z-index:1;left:50%;bottom:-8px;width:186px;transform-origin:50% 88%;image-rendering:pixelated;transition:transform .25s cubic-bezier(.2,.8,.2,1);
+ filter:drop-shadow(2px 0 0 #1c1a2e) drop-shadow(-2px 0 0 #1c1a2e) drop-shadow(0 2px 0 #1c1a2e) drop-shadow(0 -2px 0 #1c1a2e)}
+
+.seg{display:grid;grid-template-columns:repeat(4,1fr);gap:3px;padding:3px;border:0;margin:0;background:var(--field);border-radius:11px}
+.seg label{position:relative;text-align:center;padding:5px 0;border-radius:8px;cursor:pointer}
+.seg input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
+.seg label:has(:checked){background:var(--ink);color:var(--bg);font-weight:600}
+input[type=text],input[type=number]{font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:9px;padding:5px 8px}
+input[type=text]{width:100%;margin-top:3px} input[type=number]{width:58px}
+input[type=range]{accent-color:var(--ink);flex:1;min-width:0;margin:0}
+input[type=checkbox]{appearance:none;flex:none;width:34px;height:20px;margin:0;border-radius:10px;border:1px solid var(--line);background:var(--field);cursor:pointer;position:relative;transition:background-color .18s}
+input[type=checkbox]::before{content:"";position:absolute;left:2px;top:2px;width:14px;height:14px;border-radius:50%;background:var(--ink);transition:transform .18s}
+input[type=checkbox]:checked{background:var(--acc)} input[type=checkbox]:checked::before{transform:translateX(14px);background:#1c1a2e}
+button{font:inherit;cursor:pointer;transition:transform .12s}
+button:active{transform:scale(.96)}
+.act{color:#1c1a2e;background:var(--acc);border:1px solid rgba(28,26,46,.35);border-radius:10px;padding:5px 11px;font-weight:600;white-space:nowrap}
+.act:hover{background:#ffdb78}
+:focus-visible,.seg label:has(:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-transparency:reduce){.glass{background:var(--bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
 </style></head><body>
-<fieldset><legend>Cat</legend>
-<label><input type="checkbox" data-k="enabled"> Show the cat on pages</label>
-<label>Your name <input type="text" data-k="name" maxlength="16"></label>
-<label>Fur color <input type="color" data-k="color"></label><div class="sw" id="sw"></div>
-<label>Pattern <select data-k="pattern"><option value="tabby">Tabby</option><option value="solid">Solid</option><option value="tuxedo">Tuxedo</option><option value="calico">Calico</option></select></label>
-<label>Size <input type="range" data-k="size" min="0.3" max="0.9" step="0.05"></label>
-<label>Pinned note <input type="text" data-k="pinned" maxlength="40"></label></fieldset>
-<fieldset><legend>Pomodoro</legend>
-<label>Focus (min) <input type="number" data-k="pomoFocus" min="0.5" step="0.5"> Break <input type="number" data-k="pomoBreak" min="0.5" step="0.5"></label>
-<button data-c="pomo">Start or stop</button></fieldset>
-<fieldset><legend>Reminders</legend>
-<label><input type="checkbox" data-k="stretchOn"> Stretch every <input type="number" data-k="stretchMin" min="0.5" step="0.5"> min</label>
-<label><input type="checkbox" data-k="waterOn"> Drink water every <input type="number" data-k="waterMin" min="0.5" step="0.5"> min</label>
-<button data-c="stretch">Stretch now</button><button data-c="water">Water now</button></fieldset>
-<script src="popup.js"></script></body></html>
+<div class="back" aria-hidden="true"><i></i><i></i><b></b></div>
+<header><h1>Pixel cat</h1><label class="row">Sound <input type="checkbox" data-k="sound"></label><label class="row">Show on pages <input type="checkbox" data-k="enabled"></label></header>
+
+<div class="hero">
+<section class="glass"><h2 id="fur">Fur color</h2>
+<label class="well"><input type="color" data-k="color" aria-labelledby="fur"></label>
+<div class="sw" id="sw"></div></section>
+<button class="glass stage" id="stage" type="button" aria-label="Live cat preview. Click to pet."><canvas id="c"></canvas></button>
+</div>
+
+<section class="glass" style="margin-top:8px">
+<fieldset class="seg" aria-label="Pattern">
+<label><input type="radio" name="pattern" data-k="pattern" value="tabby">Tabby</label>
+<label><input type="radio" name="pattern" data-k="pattern" value="solid">Solid</label>
+<label><input type="radio" name="pattern" data-k="pattern" value="tuxedo">Tuxedo</label>
+<label><input type="radio" name="pattern" data-k="pattern" value="calico">Calico</label></fieldset>
+<label class="row" style="margin-top:9px">Size <input type="range" data-k="size" min="0.3" max="0.9" step="0.05"></label>
+<div class="row"><label class="grow">Your name <input type="text" data-k="name" maxlength="16"></label>
+<label class="grow">Pinned note <input type="text" data-k="pinned" maxlength="40"></label></div></section>
+
+<section class="glass"><div class="row"><h2 class="grow">Pomodoro</h2><button class="act" data-c="pomo">Start or stop</button></div>
+<div class="row"><label class="row grow">Focus <input type="number" data-k="pomoFocus" min="0.5" step="0.5"> min</label>
+<label class="row">Break <input type="number" data-k="pomoBreak" min="0.5" step="0.5"> min</label></div></section>
+
+<section class="glass"><h2 style="margin-bottom:6px">Reminders</h2>
+<div class="row"><input type="checkbox" data-k="stretchOn" aria-label="Stretch reminder"><label class="row grow">Stretch every <input type="number" data-k="stretchMin" min="0.5" step="0.5"> min</label><button class="act" data-c="stretch" aria-label="Stretch now">Now</button></div>
+<div class="row"><input type="checkbox" data-k="waterOn" aria-label="Water reminder"><label class="row grow">Water every <input type="number" data-k="waterMin" min="0.5" step="0.5"> min</label><button class="act" data-c="water" aria-label="Water now">Now</button></div></section>
+<script src="popup-boot.js"></script><script src="sprite.js"></script><script src="sound-data.js"></script><script src="sound.js"></script><script src="popup.js"></script></body></html>
