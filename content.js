@@ -1,7 +1,7 @@
 // Cat behavior on the page: stands on the bottom edge of the browser, drag and drop with gravity,
 // reacts to mouse, typing and scrolling on this page, shows Pomodoro and reminders.
 const cat = $('cat'), sprite = $('sprite'), bubble = $('bubble'), timer = $('timer'), note = $('note');
-const DEF = { enabled: true, color: '#e8943b', pattern: 'tabby', name: '', size: 0.6, pinned: '',
+const DEF = { enabled: true, sound: true, color: '#e8943b', pattern: 'tabby', name: '', size: 0.6, pinned: '',
   stretchOn: true, stretchMin: 45, waterOn: true, waterMin: 30, pomoFocus: 25, pomoBreak: 5 };
 let cfg = { ...DEF }, xf = 0.85, x = 0, y = 0, falling = null, pomo = null, lastOver = false, bt, last = now(), dw = 144, dh = 122;
 mouse.x = innerWidth / 2; mouse.y = innerHeight / 2;
@@ -13,6 +13,7 @@ function applyCfg(c) {
   cfg = { ...DEF, ...c }; Object.assign(st, { color: cfg.color, pattern: cfg.pattern, name: cfg.name });
   dw = Math.round(240 * cfg.size); dh = Math.round(204 * cfg.size);
   for (const el of [cat, sprite]) { el.style.width = dw + 'px'; el.style.height = dh + 'px'; }
+  sfx.mute(!cfg.sound || !cfg.enabled);
   note.textContent = cfg.pinned; note.hidden = !cfg.pinned;
   host.style.display = cfg.enabled ? 'block' : 'none';
 }
@@ -53,7 +54,7 @@ function release() {
   xf = (x + dw / 2) / host.clientWidth; falling = { vy: 0 };
 }
 sprite.addEventListener('pointerup', release); sprite.addEventListener('pointercancel', release);
-sprite.addEventListener('dblclick', () => { setM('happy', 1200); say('Mrrp' + nm() + '!'); });
+sprite.addEventListener('dblclick', () => { setM('happy', 1200); say('Mrrp' + nm() + '!'); sfx.meow(); });
 
 // ---- page-level input: mouse, typing, scrolling (counts only, key contents are never read) ----
 addEventListener('mousemove', e => {
@@ -67,7 +68,7 @@ addEventListener('mousemove', e => {
   let over = false;
   if (u >= 0 && u < 1 && w >= 0 && w < 1) over = g.getImageData(Math.floor(u * cv.width), Math.floor(w * cv.height), 1, 1).data[3] > 0;
   if (over !== lastOver) { lastOver = over; sprite.style.pointerEvents = over ? 'auto' : 'none'; }
-  if (over && u > .22 && u < .78 && w > .15 && w < .62) { petAmt += Math.hypot(e.movementX, e.movementY); if (petAmt > 70) setM('purr', 1200); }
+  if (over && u > .22 && u < .78 && w > .15 && w < .62) { petAmt += Math.hypot(e.movementX, e.movementY); if (petAmt > 70) { setM('purr', 1200); sfx.purr(); } }
 }, { capture: true, passive: true });
 addEventListener('keydown', () => {
   const n = now(); keys.push(n); keys = keys.filter(k => k > n - 2000); setM('knead', 350);

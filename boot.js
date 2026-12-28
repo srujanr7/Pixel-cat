@@ -8,10 +8,12 @@ sheet.replaceSync(`
 #sprite{position:absolute;left:0;bottom:0;transform-origin:50% 100%;cursor:grab;pointer-events:none;
  filter:drop-shadow(2px 0 0 #1c1a2e) drop-shadow(-2px 0 0 #1c1a2e) drop-shadow(0 2px 0 #1c1a2e) drop-shadow(0 -2px 0 #1c1a2e)}
 canvas{display:block;width:100%;height:100%;image-rendering:pixelated}
-#bubble,#note,#timer{position:absolute;font:bold 12px/1.4 ui-monospace,Menlo,Consolas,monospace;border:2px solid #1c1a2e;white-space:nowrap}
-#bubble{left:50%;bottom:calc(100% + 28px);transform:translateX(-50%);background:#fff;color:#1c1a2e;padding:6px 8px;z-index:2}
-#note{left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:#ffe27a;color:#1c1a2e;padding:2px 6px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
-#timer{right:100%;bottom:30px;background:#1c1a2e;color:#ffcf4a;padding:4px 6px}
+#bubble,#note,#timer{position:absolute;font:bold 12px/1.4 ui-monospace,Menlo,Consolas,monospace;white-space:nowrap;color:#1c1a2e;
+ border:1px solid rgba(255,255,255,.8);border-radius:12px;box-shadow:0 0 0 1px rgba(28,26,46,.22),0 6px 18px rgba(28,26,46,.24);
+ -webkit-backdrop-filter:blur(10px) saturate(1.6);backdrop-filter:blur(10px) saturate(1.6)}
+#bubble{left:50%;bottom:calc(100% + 32px);transform:translateX(-50%);background:rgba(255,255,255,.74);padding:7px 11px;z-index:2}
+#note{left:50%;bottom:calc(100% + 4px);transform:translateX(-50%);background:rgba(255,226,122,.78);padding:3px 9px;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+#timer{right:100%;bottom:30px;background:rgba(28,26,46,.78);color:#ffcf4a;border-color:rgba(255,255,255,.3);padding:5px 9px}
 [hidden]{display:none!important}`);
 root.adoptedStyleSheets = [sheet];
 const mk = (tag, id, parent) => { const e = document.createElement(tag); if (id) e.id = id; (parent || root).appendChild(e); return e; };
